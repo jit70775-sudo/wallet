@@ -1,0 +1,51 @@
+name: Build Nexora Wallet APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch 3.35.7 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare Android project
+        run: |
+          unzip -q wallet-source.zip -d app
+          sdkmanager --install 'platforms;android-36' 'ndk;27.0.12077973'
+          flutter create --platforms=android --project-name wrapper_seed --no-pub "$RUNNER_TEMP/wrapper_seed"
+          cp "$RUNNER_TEMP/wrapper_seed/android/gradlew" app/android/
+          cp "$RUNNER_TEMP/wrapper_seed/android/gradle/wrapper/gradle-wrapper.jar" app/android/gradle/wrapper/
+          chmod +x app/android/gradlew
+
+      - name: Build APK
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk ../Nexora-Wallet.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nexora-Wallet-APK
+          path: Nexora-Wallet.apk
+          if-no-files-found: error
