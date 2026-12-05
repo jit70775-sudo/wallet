@@ -1,4 +1,4 @@
-name: Build Nexora Wallet APK
+name: Build QUNZO APK
 
 on:
   push:
@@ -46,10 +46,10 @@ jobs:
         run: |
           flutter pub get
           flutter build apk --release
-          cp build/app/outputs/flutter-apk/app-release.apk ../Nexora-Wallet.apk
+          cp build/app/outputs/flutter-apk/app-release.apk ../QUNZO.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Nexora-Wallet-APK
-          path: Nexora-Wallet.apk
+          name: QUNZO-APK
+          path: QUNZO.apk
           if-no-files-found: error
