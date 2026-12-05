@@ -1,8 +1,8 @@
-name: Build QUNZO APK
+name: Build QUNZO Merchant APK
 
 on:
   push:
-    branches: [main]
+    branches: [merchant]
   workflow_dispatch:
 
 permissions:
@@ -34,7 +34,7 @@ jobs:
 
       - name: Prepare Android project
         run: |
-          unzip -q wallet-source.zip -d app
+          unzip -q merchant-source.zip -d app
           sdkmanager --install 'platforms;android-36' 'ndk;27.0.12077973'
           flutter create --platforms=android --project-name wrapper_seed --no-pub "$RUNNER_TEMP/wrapper_seed"
           cp "$RUNNER_TEMP/wrapper_seed/android/gradlew" app/android/
@@ -46,10 +46,10 @@ jobs:
         run: |
           flutter pub get
           flutter build apk --release
-          cp build/app/outputs/flutter-apk/app-release.apk ../QUNZO.apk
+          cp build/app/outputs/flutter-apk/app-release.apk ../QUNZO-Merchant.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: QUNZO-APK
-          path: QUNZO.apk
+          name: QUNZO-Merchant-APK
+          path: QUNZO-Merchant.apk
           if-no-files-found: error
